@@ -40,6 +40,16 @@ export function csiIncidentCommentReplyBody(suffix: string): string {
   return `Test Comment Reply ${suffix}`;
 }
 
+/** IR-007: SQL-like and inert HTML canary payloads for Description and Affected Systems. */
+export function csiIncidentIr007TextFieldPayloads(): readonly [description: string, affectedSystems: string] {
+  const suffix = csiUniqueTimestampSuffix();
+  const tag = `IR-007 ${suffix}`;
+  return [
+    `${tag} ' OR '1'='1 -- <b>${tag}-HTML-CANARY</b>`,
+    `QA ${tag}'; SELECT '${tag}' -- <i>HTML-CANARY</i>`,
+  ];
+}
+
 /** IR-014: XSS test comment with a per-run unique marker. */
 export function csiIncidentIr014XssComment(): string {
   return (

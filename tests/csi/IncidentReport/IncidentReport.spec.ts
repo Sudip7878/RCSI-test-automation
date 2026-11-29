@@ -28,6 +28,7 @@ import {
   csiIncidentCommentUploadedPdfAliasName,
   csiIncidentDescription,
   csiIncidentHandlerDisplayName,
+  csiIncidentIr007TextFieldPayloads,
   csiIncidentIr014XssComment,
   csiOrgAIncidentReportId,
   csiOrgBIncidentReportId,
@@ -94,6 +95,34 @@ test.describe('CSI · Incident Report', () => {
         csiIncidentAffectedSystems(),
       );
       await csiIncidentReportPage.submitIncompleteIncidentFormAndExpectValidation();
+    });
+  });
+
+  test.describe('IR-007 — Submit incident — SQL injection / XSS in fields', () => {
+    test('IR-007', async ({ csiLoginPage, csiIncidentReportPage }) => {
+      if (
+        !process.env.CSI_INCIDENT_REPORTER_ONLY_TEST_EMAIL?.trim()?.length ||
+        !process.env.CSI_INCIDENT_REPORTER_ONLY_TEST_PASSWORD?.length
+      ) {
+        test.skip();
+        return;
+      }
+
+      await csiLoginPage.gotoLogin();
+      await csiLoginPage.signInWithEmailAndPassword(
+        csiIncidentReporterOnlyTestEmail(),
+        csiIncidentReporterOnlyTestPassword(),
+      );
+      await csiLoginPage.expectOnHome();
+
+      await csiIncidentReportPage.openIncidentResponseFromSidebar();
+      await csiIncidentReportPage.openDashboard();
+      await csiIncidentReportPage.startNewIncidentForm();
+      await csiIncidentReportPage.fillMandatoryDropdowns();
+      await csiIncidentReportPage.fillDescriptionAndAffectedSystems(
+        ...csiIncidentIr007TextFieldPayloads(),
+      );
+      await csiIncidentReportPage.saveUntilSuccessVisible();
     });
   });
 
