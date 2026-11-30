@@ -28,7 +28,7 @@ import {
   csiIncidentCommentUploadedPdfAliasName,
   csiIncidentDescription,
   csiIncidentHandlerDisplayName,
-  csiIncidentIr007TextFieldPayloads,
+  csiIncidentIr007SubmissionCases,
   csiIncidentIr014XssComment,
   csiOrgAIncidentReportId,
   csiOrgBIncidentReportId,
@@ -116,13 +116,16 @@ test.describe('CSI · Incident Report', () => {
       await csiLoginPage.expectOnHome();
 
       await csiIncidentReportPage.openIncidentResponseFromSidebar();
-      await csiIncidentReportPage.openDashboard();
-      await csiIncidentReportPage.startNewIncidentForm();
-      await csiIncidentReportPage.fillMandatoryDropdowns();
-      await csiIncidentReportPage.fillDescriptionAndAffectedSystems(
-        ...csiIncidentIr007TextFieldPayloads(),
-      );
-      await csiIncidentReportPage.saveUntilSuccessVisible();
+      for (const submission of csiIncidentIr007SubmissionCases()) {
+        await csiIncidentReportPage.openDashboard();
+        await csiIncidentReportPage.startNewIncidentForm();
+        await csiIncidentReportPage.fillMandatoryDropdowns();
+        await csiIncidentReportPage.fillDescriptionAndAffectedSystems(
+          submission.description,
+          submission.affectedSystems,
+        );
+        await csiIncidentReportPage.saveUntilSuccessVisible();
+      }
     });
   });
 

@@ -40,13 +40,23 @@ export function csiIncidentCommentReplyBody(suffix: string): string {
   return `Test Comment Reply ${suffix}`;
 }
 
-/** IR-007: SQL-like and inert HTML canary payloads for Description and Affected Systems. */
-export function csiIncidentIr007TextFieldPayloads(): readonly [description: string, affectedSystems: string] {
+/** IR-007: separate SQL-like and inert HTML canary submissions. */
+export function csiIncidentIr007SubmissionCases(): ReadonlyArray<{
+  description: string;
+  affectedSystems: string;
+}> {
   const suffix = csiUniqueTimestampSuffix();
-  const tag = `IR-007 ${suffix}`;
+  const sqlTag = `IR-007 SQL ${suffix}`;
+  const xssTag = `IR-007 XSS ${suffix}`;
   return [
-    `${tag} ' OR '1'='1 -- <b>${tag}-HTML-CANARY</b>`,
-    `QA ${tag}'; SELECT '${tag}' -- <i>HTML-CANARY</i>`,
+    {
+      description: `${sqlTag} ' OR '1'='1 --`,
+      affectedSystems: `QA ${sqlTag}'; SELECT '${sqlTag}' --`,
+    },
+    {
+      description: `${xssTag} <b>${xssTag}-HTML-CANARY</b>`,
+      affectedSystems: `QA ${xssTag} <i>HTML-CANARY</i>`,
+    },
   ];
 }
 
