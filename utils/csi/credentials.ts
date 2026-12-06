@@ -299,6 +299,39 @@ export function csiIncidentReporterTestPassword(): string {
   return p;
 }
 
+/** IR-003: newly assigned incident reporter used for OTP negative validation. */
+export function csiNewlyAssignedIncidentReporterTestEmail(): string {
+  const e = process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_EMAIL?.trim();
+  if (e == null || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
+    throw new Error(
+      'Set CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_EMAIL to a valid email address in the environment (see .env.example).',
+    );
+  }
+  return e;
+}
+
+/** Paired with {@link csiNewlyAssignedIncidentReporterTestEmail}. */
+export function csiNewlyAssignedIncidentReporterTestPassword(): string {
+  const p = process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PASSWORD;
+  if (p == null || p.length === 0) {
+    throw new Error(
+      'Set CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PASSWORD in the environment (see .env.example).',
+    );
+  }
+  return p;
+}
+
+/** IR-003: phone number used for the reporter's phone verification step. */
+export function csiNewlyAssignedIncidentReporterTestPhoneNumber(): string {
+  const phoneNumber = process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PHONE_NUMBER?.trim();
+  if (phoneNumber == null || !/^\d+$/.test(phoneNumber)) {
+    throw new Error(
+      'Set CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PHONE_NUMBER to digits only in the environment (see .env.example).',
+    );
+  }
+  return phoneNumber;
+}
+
 /** IR-015: incident reporter account that must not edit another user's comment. */
 export function csiIncidentReporterOnlyTestEmail(): string {
   const e = process.env.CSI_INCIDENT_REPORTER_ONLY_TEST_EMAIL?.trim();

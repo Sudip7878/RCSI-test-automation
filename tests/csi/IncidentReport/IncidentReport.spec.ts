@@ -1,6 +1,9 @@
 import * as fs from 'node:fs';
 import { test } from '../../../fixtures/csi/testSetup';
 import {
+  csiNewlyAssignedIncidentReporterTestEmail,
+  csiNewlyAssignedIncidentReporterTestPhoneNumber,
+  csiNewlyAssignedIncidentReporterTestPassword,
   csiIncidentReporterTestEmail,
   csiIncidentReporterTestPassword,
   csiIncidentReporterOnlyTestEmail,
@@ -27,6 +30,7 @@ import {
   csiIncidentCommentReplyBody,
   csiIncidentCommentUploadedPdfAliasName,
   csiIncidentDescription,
+  csiIr003RandomWrongOtp,
   csiIncidentHandlerDisplayName,
   csiIncidentIr007SubmissionCases,
   csiIncidentIr014XssComment,
@@ -40,6 +44,34 @@ import { csiUniqueTimestampSuffix } from '../../../utils/csi/salesAndBillingTest
 
 test.describe('CSI · Incident Report', () => {
   test.describe.configure({ timeout: 180_000 });
+
+  test.describe('IR-003 OTP — incorrect code', () => {
+    test('IR-003', async ({ csiLoginPage, csiIncidentReportPage }) => {
+      if (
+        !process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_EMAIL?.trim()?.length ||
+        !process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PASSWORD?.length ||
+        !process.env.CSI_NEWLY_ASSIGNED_INCIDENT_REPORTER_TEST_PHONE_NUMBER?.trim()?.length
+      ) {
+        test.skip();
+        return;
+      }
+
+      await csiLoginPage.gotoLogin();
+      await csiLoginPage.signInWithEmailAndPassword(
+        csiNewlyAssignedIncidentReporterTestEmail(),
+        csiNewlyAssignedIncidentReporterTestPassword(),
+      );
+      await csiLoginPage.expectOnHome();
+
+      await csiIncidentReportPage.openOtpEntryForIr003(
+        csiNewlyAssignedIncidentReporterTestPhoneNumber(),
+      );
+      await csiIncidentReportPage.submitWrongOtpAndExpectInvalidForIr003(
+        csiIr003RandomWrongOtp(),
+      );
+      await csiIncidentReportPage.expectOtpRejectsNonNumericForIr003('x');
+    });
+  });
 
   test.describe('IR-005 — reporter dashboard', () => {
     test.beforeEach(async ({ csiLoginPage }) => {
