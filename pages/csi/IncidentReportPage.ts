@@ -150,6 +150,52 @@ export class CsiIncidentReportPage extends BasePage {
     await expect(this.addNewIncidentButton).toBeVisible({ timeout: 60_000 });
   }
 
+  /** IR-003: open the dashboard route and continue through phone verification to OTP entry. */
+  async openOtpEntryForIr003(phoneNumber: string) {
+    await this.page.goto(`${CSI_BASE_URL}${CSI_INCIDENT_REPORT_DASHBOARD_PATH}`);
+    await this.page.waitForLoadState('domcontentloaded');
+
+    const phoneVerificationDialog = this.page.getByRole('dialog').filter({
+      hasText: 'To access Incident Reporting page, you need to verify your phone number.',
+    });
+    await expect(phoneVerificationDialog).toBeVisible({ timeout: 60_000 });
+    await phoneVerificationDialog.getByRole('combobox').click();
+    await this.page.getByRole('option', { name: /Canada/ }).click();
+
+    const phoneNumberField = phoneVerificationDialog.getByRole('textbox', {
+      name: /Phone number/i,
+    });
+    await expect(phoneNumberField).toBeVisible();
+    await phoneNumberField.fill(phoneNumber);
+    await phoneVerificationDialog.getByRole('button', { name: 'Send OTP' }).click();
+
+    await expect(this.otpFieldsForIr003().first()).toBeVisible({ timeout: 60_000 });
+  }
+
+  private otpFieldsForIr003(): Locator {
+    return this.page.locator('input.input-confirmation-code');
+  }
+
+  /** IR-003: submit one incorrect numeric OTP and require the app's invalid-code response. */
+  async submitWrongOtpAndExpectInvalidForIr003(otp: string) {
+    const otpFields = this.otpFieldsForIr003();
+    await expect(otpFields).toHaveCount(6);
+    for (const [index, digit] of [...otp].entries()) {
+      await otpFields.nth(index).fill(digit);
+    }
+    await expect(this.page.getByText('Invalid OTP', { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+  }
+
+  /** IR-003: assert the OTP input rejects a non-numeric character. */
+  async expectOtpRejectsNonNumericForIr003(character: string) {
+    const firstOtpField = this.otpFieldsForIr003().first();
+    await firstOtpField.fill('');
+    await firstOtpField.pressSequentially(character);
+    await expect(firstOtpField).toHaveValue('');
+  }
+
   /** IR-019: direct navigation to incident report detail (cross-org access check). */
   async openIncidentReportDetail(incidentReportId: number) {
     await this.page.goto(

@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import * as path from 'node:path';
 import incidentReport from '../../data/csi/incidentReport.json';
 import { utcDateBasedNumber } from '../dateUtils';
@@ -16,6 +17,11 @@ export function csiOrgBIncidentReportId(): number {
 /** IR-005: `Test Incident ` + UTC numeric suffix (see recorded steps). */
 export function csiIncidentDescription(uniqueNumeric = utcDateBasedNumber()): string {
   return `Test Incident ${uniqueNumeric}`;
+}
+
+/** IR-003: random six-digit OTP that is not sourced from the delivery channel. */
+export function csiIr003RandomWrongOtp(): string {
+  return randomInt(100_000, 1_000_000).toString();
 }
 
 /** IR-012: numeric suffix from `csiIncidentDescription()` (e.g. `Test Incident 20260211120000` → `20260211120000`). */
